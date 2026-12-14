@@ -70,6 +70,57 @@ h1 span { color:var(--primary) }
 .mp2 { top:2%; left:72%; width:20%; height:42% }
 .op { top:47%; right:3%; width:35%; height:50% }
 .prop:focus-visible span { opacity:1; transform:translateY(-80%) }
+/* The headset stays still. Each project link lifts only its own prop.
+   The paths follow the transparent gaps in the original 1536 x 1024 artwork. */
+@supports (width:1cqw) and (clip-path:polygon(0 0,100% 0,0 100%)) and selector(:has(a)) {
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .art {
+      container-type:inline-size;
+      filter:drop-shadow(0 1.1rem 1rem #28344d13);
+      --key-edge:34% 0,34% 14%,20% 29%,0 30%;
+      --seat-edge:61% 100%,61% 63%,63.5% 60%,72% 55%,72% 45.6%;
+    }
+    .art img { filter:none; clip-path:polygon(var(--key-edge),0 100%,var(--seat-edge),70% 45.6%,70% 0) }
+    .prop::before {
+      content:"";
+      position:absolute;
+      width:100cqw;
+      height:calc(100cqw * 2 / 3);
+      background:url(media/studio.webp) center / contain no-repeat;
+      pointer-events:none;
+      transition:transform var(--ease);
+    }
+    .mp1::before {
+      left:-4cqw; top:-2cqw;
+      clip-path:polygon(0 0,var(--key-edge));
+      transform-origin:17% 17%;
+      --lift:translateY(-1.5%) rotate(-5deg);
+    }
+    .mp2::before {
+      left:-72cqw; top:calc(-2cqw * 2 / 3);
+      clip-path:polygon(70% 0,100% 0,100% 45.6%,70% 45.6%);
+      transform-origin:81% 26%;
+      --lift:translateY(-2%) rotate(4deg);
+    }
+    .op::before {
+      right:-3cqw; top:calc(-47cqw * 2 / 3);
+      clip-path:polygon(var(--seat-edge),100% 45.6%,100% 100%);
+      transform-origin:80% 72%;
+      --lift:translate(1%,-1.5%) rotate(-3deg);
+    }
+    .prop:is(:hover,:focus-visible)::before,
+    main:has(.entry[href="#mp1"]:is(:hover,:focus-visible)) .mp1::before,
+    main:has(.entry[href="#mp2"]:is(:hover,:focus-visible)) .mp2::before,
+    main:has(.entry[href="#op"]:is(:hover,:focus-visible)) .op::before { transform:var(--lift) }
+    main:has(.mp1:is(:hover,:focus-visible)) .entry[href="#mp1"] .entry-title svg,
+    main:has(.mp2:is(:hover,:focus-visible)) .entry[href="#mp2"] .entry-title svg,
+    main:has(.op:is(:hover,:focus-visible)) .entry[href="#op"] .entry-title svg {
+      background:var(--accent-fill);
+      color:white;
+      transform:translateY(.16rem);
+    }
+  }
+}
 .index { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(1.1rem,2.1vw,1.75rem); padding-bottom:clamp(3.6rem,6vw,6rem) }
 .entry { border-radius:var(--radius); display:block }
 .cover,.stage { display:block; background:var(--bg-grouped); overflow:hidden; border-radius:var(--radius); position:relative; aspect-ratio:16/9; }
