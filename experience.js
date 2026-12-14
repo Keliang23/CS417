@@ -1,4 +1,31 @@
 (() => {
+  // Keep real anchors for keyboard access, opening in a new tab and no-JS visits.
+  // Normal navigation scrolls without creating a fragment or a history entry.
+  const sections = new Map()
+  for (const link of document.querySelectorAll('a[href^="#"]')) {
+    const section = document.getElementById(link.hash.slice(1))
+    if (!section) continue
+    sections.set(link.hash, section)
+    link.addEventListener('click', event => {
+      if (event.defaultPrevented || event.button !== 0 || event.metaKey ||
+          event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      section.tabIndex = -1
+      section.focus({ preventScroll: true })
+      // The stylesheet chooses smooth or reduced motion.
+      section.scrollIntoView({ block: 'start' })
+    })
+  }
+
+  function openSharedSection() {
+    const section = sections.get(location.hash)
+    if (!section) return
+    history.replaceState(history.state, '', location.href.split('#')[0])
+    section.scrollIntoView({ block: 'start', behavior: 'instant' })
+  }
+  window.addEventListener('hashchange', openSharedSection)
+  openSharedSection()
+
   const art=document.querySelector('.art')
   const reduce=matchMedia('(prefers-reduced-motion: reduce)')
   const connection=navigator.connection
